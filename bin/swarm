@@ -1,0 +1,20 @@
+#!/usr/bin/env bash
+# SWARM CLI launcher that works from any working directory.
+set -euo pipefail
+
+DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
+case "$(uname -s)" in
+  MINGW*|MSYS*|CYGWIN*)
+    if command -v cygpath >/dev/null 2>&1; then
+      DIR_NATIVE="$(cygpath -m "$DIR")"
+    else
+      DIR_NATIVE="$DIR"
+    fi
+    export PYTHONPATH="$DIR_NATIVE${PYTHONPATH:+;$PYTHONPATH}"
+    ;;
+  *)
+    export PYTHONPATH="$DIR${PYTHONPATH:+:$PYTHONPATH}"
+    ;;
+esac
+
+exec "${SWARM_PYTHON:-python}" -m swarm "$@"

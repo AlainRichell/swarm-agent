@@ -1,0 +1,23 @@
+id = "change-flow"
+version = 1
+title = "Change business flow"
+when = "A request changes existing logic or behavior without a new user-visible UI flow."
+allowed_statuses = ["done", "blocked"]
+summary_max = 2
+summary_item_max = 90
+require_checks = true
+require_all_checks_pass = true
+required_artifacts = []
+question_required = false
+question_choices_min = 2
+question_choices_max = 4
+procedure = [
+  "Locate the code path that implements the flow, including its tests.",
+  "Change the flow with the smallest coherent edit.",
+  "Run the affected tests and record the result as a check.",
+  "Write request.md and envelope.json into .swarm/runs/<run-id>/.",
+  "Validate the envelope with `swarm validate envelope`.",
+  "Reply with the exact stdout of `swarm render` and nothing else. Describe the new behavior, not the old one.",
+]
+checks = ["Affected tests pass."]
+presentation = "`Done — <title>`, at most 2 short bullets stating how the flow works now, one checks line, and changed-file count."

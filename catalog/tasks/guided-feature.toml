@@ -1,0 +1,30 @@
+id = "guided-feature"
+version = 1
+title = "Guided feature"
+when = "A request ships a user-visible feature or slice that the user should learn with a guided tour."
+allowed_statuses = ["done", "blocked"]
+summary_max = 3
+summary_item_max = 90
+require_checks = true
+require_all_checks_pass = true
+required_artifacts = ["tour"]
+question_required = false
+question_choices_min = 2
+question_choices_max = 4
+procedure = [
+  "Read the existing code and find the smallest end-to-end path that satisfies the request.",
+  "Implement the feature completely, including its data, backend, and UI surface.",
+  "Run the real test command and record the result as a check.",
+  "Author a tour spec with stable selectors for the visible flow; keep it next to envelope.json.",
+  "Verify the tour against the running app with `swarm tour check`.",
+  "When a browser overlay is part of the delivery, also verify it through `swarm serve` with `swarm tour check --proxy`.",
+  "Write request.md, envelope.json, and the tour into .swarm/runs/<run-id>/.",
+  "Validate the envelope with `swarm validate envelope`.",
+  "Reply with the exact stdout of `swarm render` and nothing else. If blocked, use status blocked.",
+]
+checks = [
+  "Project tests pass.",
+  "Tour check passes against the running app.",
+  "Proxy player run passes when a browser overlay is part of the delivery.",
+]
+presentation = "`Done — <title>`, at most 3 short bullets, one checks line, changed-file count, and one tour line. The tour overlay carries the tutorial."

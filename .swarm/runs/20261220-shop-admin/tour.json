@@ -1,0 +1,38 @@
+{
+  "version": "1",
+  "id": "admin-access",
+  "title": "Manage products as admin",
+  "start": "http://127.0.0.1:8765/",
+  "steps": [
+    {
+      "id": "open-admin",
+      "target": "header a[href='/admin']",
+      "hint": "Open the admin area from here.",
+      "expect": "click"
+    },
+    {
+      "id": "username",
+      "target": "#username",
+      "hint": "Your username (demo: admin).",
+      "expect": "type"
+    },
+    {
+      "id": "password",
+      "target": "#password",
+      "hint": "Your password (demo: swarm-demo).",
+      "expect": "type"
+    },
+    {
+      "id": "submit",
+      "target": "#login-submit",
+      "hint": "Sign in.",
+      "expect": "click"
+    },
+    {
+      "id": "session",
+      "target": "#admin-session",
+      "hint": "You're in. Products can be added or removed here.",
+      "expect": "observe"
+    }
+  ]
+}

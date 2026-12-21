@@ -1,0 +1,26 @@
+{
+  "version": "1",
+  "task": "guided-feature",
+  "status": "done",
+  "title": "Catalog and admin access",
+  "summary": [
+    "Product catalog served from SQLite",
+    "Admin sign-in unlocks product add and remove"
+  ],
+  "changes": [
+    { "path": "demo/db.py", "what": "SQLite schema, seed products and admin credentials" },
+    { "path": "demo/app.py", "what": "HTTP routes, session login and product management" },
+    { "path": "demo/views.py", "what": "Catalog, sign-in and admin HTML views" },
+    { "path": "demo/static/style.css", "what": "Editorial shop styling" },
+    { "path": ".swarm/runs/20261220-shop-admin/tour.json", "what": "Five-step admin access tour" }
+  ],
+  "checks": [
+    { "name": "unit-tests", "result": "pass", "detail": "python -m unittest discover -s tests" },
+    { "name": "tour-direct", "result": "pass", "detail": "5/5 steps against the raw app" },
+    { "name": "tour-player", "result": "pass", "detail": "5/5 steps through the overlay player" },
+    { "name": "http-smoke", "result": "pass", "detail": "Catalog, login, add and remove over HTTP" }
+  ],
+  "artifacts": [
+    { "type": "tour", "path": "tour.json", "label": "Admin access" }
+  ]
+}

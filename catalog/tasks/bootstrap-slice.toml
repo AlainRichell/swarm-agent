@@ -1,0 +1,20 @@
+id = "bootstrap-slice"
+version = 1
+title = "Start a product slice"
+when = "The user asks to start a product or a large slice with no agreed first step yet."
+allowed_statuses = ["needs_input"]
+summary_max = 1
+summary_item_max = 80
+require_checks = false
+require_all_checks_pass = false
+required_artifacts = []
+question_required = true
+question_choices_min = 2
+question_choices_max = 4
+procedure = [
+  "Acknowledge the request in one short summary bullet. Do not write a plan, architecture, or feature list.",
+  "Ask exactly one question that offers 2-4 concrete starting points.",
+  "Stop after the question. Do not implement anything in this run.",
+]
+checks = []
+presentation = "Title, one summary bullet, one question, and 2-4 numbered choices. Nothing else."
