@@ -1,3 +1,4 @@
+# Ignored
 __pycache__/
 *.py[cod]
 *.log
@@ -7,3 +8,10 @@ node_modules/
 demo/data/
 .DS_Store
 Thumbs.db
+rust/target/
+*.pdb
+
+# SWARM runtime state (the demo run stays versioned as a fixture)
+.swarm/harness/
+.swarm/runs/*
+!.swarm/runs/20261220-shop-admin/

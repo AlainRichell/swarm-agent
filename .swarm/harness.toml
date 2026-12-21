@@ -1,0 +1,17 @@
+# SWARM Harness project configuration.
+# Built-in providers: simulator, hermes, claude, opencode, codex.
+# The simulator is a deterministic demo fixture; override or add command providers below.
+default_provider = "simulator"
+
+# Example: make Hermes the default when it is installed.
+# default_provider = "hermes"
+#
+# [providers.hermes]
+# command = ["hermes", "chat", "-q", "{prompt}"]
+# timeout_secs = 900
+#
+# [providers.local]
+# kind = "command"
+# label = "Local script"
+# command = ["python", "tools/agent.py", "{run_dir}", "{prompt_file}"]
+# timeout_secs = 300

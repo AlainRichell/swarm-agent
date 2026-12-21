@@ -1,0 +1,16 @@
+[package]
+name = "swarm-desktop"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "swarm-desktop"
+path = "src/main.rs"
+
+[dependencies]
+swarm-core = { path = "../../crates/swarm-core" }
+swarm-harness = { path = "../../crates/swarm-harness" }
+tiny-skia.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true

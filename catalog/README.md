@@ -18,6 +18,7 @@ A task is a TOML file at `catalog/tasks/<id>.toml`. The file name must match the
 | `required_artifacts` | no (default `[]`) | yes | Artifact types that must be present and valid for `done`. v0 supports `tour`. |
 | `question_required` | no (default false) | yes | When a status is `needs_input`, a `question` is mandatory. |
 | `question_choices_min` / `question_choices_max` | no (default 2 / 4) | yes | Allowed number of choices, inside the schema range 2–4. |
+| `after_input_task` | no | Rust harness | Task id used to continue the session after a `needs_input` turn. |
 | `procedure` | yes | — | Ordered steps the agent must follow. |
 | `checks` | no | — | Checks the agent must run and record. |
 | `presentation` | no | — | How the rendered reply should read. |
@@ -26,7 +27,7 @@ The validator enforces the task rules together with `schema/envelope.v1.schema.j
 
 ## Base tasks
 
-- **`bootstrap-slice`** — start a product with one question. Allowed status: `needs_input`. One summary bullet, 2–4 choices (question required). No checks, no artifacts, no implementation.
+- **`bootstrap-slice`** — start a product with one question. Allowed status: `needs_input`. One summary bullet, 2–4 choices (question required). No checks, no artifacts, no implementation. `after_input_task = "guided-feature"` continues the session once the user picks a choice.
 - **`guided-feature`** — ship a visible slice plus a tour. Allowed statuses: `done`, `blocked`. At least one check, all must pass for `done`; a valid `tour` artifact is required for `done`, at most 3 bullets.
 - **`change-flow`** — change existing logic without a new UI flow. Allowed statuses: `done`, `blocked`. At least one check, all must pass for `done`; at most 2 bullets; no artifact required.
 

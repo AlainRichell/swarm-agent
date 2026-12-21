@@ -1,0 +1,17 @@
+[package]
+name = "swarm-cli"
+version.workspace = true
+edition.workspace = true
+
+[[bin]]
+name = "swarm"
+path = "src/main.rs"
+
+[dependencies]
+swarm-core = { path = "../swarm-core" }
+swarm-harness = { path = "../swarm-harness" }
+clap.workspace = true
+anyhow.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+chrono.workspace = true

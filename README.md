@@ -10,6 +10,10 @@
 
 `swarm render` turns an envelope into the exact short reply. `swarm serve` proxies a local app and injects the tour overlay. `swarm tour check` walks the tour in headless Chrome/Edge, on the raw app or through the overlay.
 
+Two runtimes implement the same protocol: the **Python reference (v0.1)** used for the schema, renderer and end-to-end demo checks, and the **Rust runtime (v0.2)** — a self-contained harness, `swarm` CLI and native Windows desktop app. The Rust layer is documented in [docs/RUST.md](docs/RUST.md):
+
+![SWARM desktop harness during a guided-feature run](docs/desktop-running.png)
+
 ![SWARM guided tour on the demo admin page](docs/admin-tour.png)
 
 ## Quickstart
@@ -25,6 +29,25 @@ python scripts/run_demo.py --no-open        # shop on :8765, player on :7777
 Open `http://127.0.0.1:7777/` (the player URL, not the raw shop). `run_demo.py` starts both servers and prints the URLs; without `--no-open` it opens the browser for you.
 
 The CLI is also available through the wrappers `bin/swarm` (bash) and `bin\swarm.cmd` (cmd). All examples below use `swarm`; from the repo root that means `python -m swarm ...` or `./bin/swarm ...`.
+
+## Rust harness + desktop (v0.2)
+
+Requirements for this layer: Rust stable (the workspace targets `x86_64-pc-windows-gnu`; `rust/.cargo/config.toml` sets `link-self-contained=yes` so rustup's GNU toolchain links without MinGW extras). Node.js 22+ and Chrome/Edge are only needed for `tour check`.
+
+```bash
+cd rust
+cargo test -p swarm-core -p swarm-harness       # 21 core + 13 harness tests
+cargo build --release -p swarm-cli -p swarm-desktop
+cd ..
+./rust/target/release/swarm.exe doctor
+./rust/target/release/swarm.exe run "Quiero una tienda para un taller" --task bootstrap-slice
+./rust/target/release/swarm.exe serve --tour .swarm/runs/20261220-shop-admin/tour.json --port 7777
+./rust/target/release/swarm-desktop.exe
+```
+
+`swarm-desktop` is a native Win32 window with no UI framework or webview: `tiny-skia` software rasterization, GDI text with embedded Chakra Petch and JetBrains Mono, and a Cube Reactor that assembles seven isometric cubes as the pipeline advances. It dispatches through the same `Harness` as the CLI, persists sessions under `.swarm/harness/`, renders the envelope card, shows the live agent log, opens runs/sessions/catalog/providers views, and plays the run's tour in the browser. See [docs/RUST.md](docs/RUST.md) for architecture, keyboard controls, performance notes and verification.
+
+![SWARM desktop console](docs/desktop-console.png)
 
 ### Try the guided flow
 
@@ -98,7 +121,12 @@ Reply with a number.
 | `swarm validate tour <file>` | Validate a tour against the tour schema and local-host rule. |
 | `swarm render <envelope.json> [--catalog DIR]` | Validate, then print the canonical short reply. |
 | `swarm serve --tour <tour.json> [--port 7777] [--open]` | Serve a tour through the overlay player. |
-| `swarm tour check <tour.json> --vars <vars.json> [--proxy URL] [--json]` | Walk the tour in headless Chrome/Edge. Without `--proxy` it runs on the raw app; with `--proxy http://127.0.0.1:7777/` it checks the overlay. |
+| `swarm tour check <tour.json> --vars <vars.json> [--proxy URL] [--json]` | Walk the tour in headless Chrome/Edge. Without `--proxy` it runs on the raw app; with `--proxy http://127.0.0.1:7777/` it checks the overlay. The Rust CLI wraps the same Node checker. |
+| `swarm run <request> [--task ID] [--provider ID] [--once] [--quiet] [--json]` | Rust CLI only: dispatch through the harness. Interactive on stdin when the agent asks a question; `--task` defaults to `guided-feature`. |
+| `swarm runs list`, `swarm sessions list` | Rust CLI only: inspect `.swarm/runs/` and `.swarm/harness/sessions/`. |
+| `swarm doctor`, `swarm providers` | Rust CLI only: project summary, catalog, counts and provider availability. |
+
+The Rust CLI is a superset of the shared `catalog`, `validate`, `render`, `serve` and `tour check` verbs; `python -m swarm` remains the v0.1 reference for those. Provider selection lives in `.swarm/harness.toml` (default: `simulator`, with presets for `hermes`, `claude`, `opencode`, `codex`).
 
 ## The response contract
 
@@ -199,15 +227,20 @@ SWARM/
   catalog/tasks/            base tasks (bootstrap-slice, guided-feature, change-flow)
   demo/                     demo shop: SQLite + stdlib HTTP + CSS/HTML
   .swarm/runs/20261220-shop-admin/   demo guided-feature run
+  .swarm/harness.toml       Rust harness provider configuration
   docs/admin-tour.png       screenshot of the running tour
+  docs/RUST.md              Rust harness, CLI and desktop architecture
+  docs/desktop-*.png        desktop console, question, reply and running views
   scripts/run_demo.py       one-command demo (shop + player)
   tests/                    unittest suite + browser E2E checks
+  rust/                     Rust workspace: swarm-core, swarm-harness, swarm-cli, swarm-desktop
 ```
 
 ## Tests
 
 ```bash
-python -m unittest discover -s tests -v
+python -m unittest discover -s tests -v      # Python reference (schema, renderer, player, demo, E2E)
+cd rust && cargo test -p swarm-core -p swarm-harness   # Rust runtime (contracts, harness, simulator, command providers)
 ```
 
 The suite covers:
@@ -228,9 +261,9 @@ python -m swarm tour check .swarm/runs/20261220-shop-admin/tour.json --vars demo
 
 ## Next cuts
 
-- Package/install story (`pip install -e .`) and a stable `swarm` entry point.
-- Project catalogs and packs as first-class, versioned artifacts.
-- More artifact types: annotated screenshots, decision cards, diff summaries, each with its own schema and deterministic renderer.
-- Harness hooks that gate the final reply/commit on `swarm render` output and validated envelopes.
-- Session ledger and audit exports from `.swarm/runs/`.
+- Package/install story (`cargo install --path rust/crates/swarm-cli`, `pip install -e .`) and a stable `swarm` entry point that picks the Rust binary when present.
+- Project catalogs and packs as first-class, versioned artifacts, including remote catalog fetch and compatibility checks.
+- Harness hooks that gate the final reply/commit on `swarm render` output and validated envelopes; richer command-provider presets and streamed JSON events.
+- More artifact types: annotated screenshots, decision cards, diff summaries, each with a schema and deterministic renderers shared by CLI and desktop.
+- Desktop: multiple session tabs, embedded tour preview, high-DPI scaling and optional GPU-backed rasterizer behind the same pixel-snapped renderer.
 - Player: multi-tour support, richer failure telemetry (events posted back to the player), and SPA/WebSocket support.

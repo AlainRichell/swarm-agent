@@ -1,0 +1,15 @@
+[package]
+name = "swarm-harness"
+version.workspace = true
+edition.workspace = true
+
+[dependencies]
+swarm-core = { path = "../swarm-core" }
+serde.workspace = true
+serde_json.workspace = true
+toml.workspace = true
+anyhow.workspace = true
+chrono.workspace = true
+
+[dev-dependencies]
+tempfile.workspace = true

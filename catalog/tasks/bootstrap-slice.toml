@@ -11,6 +11,7 @@ required_artifacts = []
 question_required = true
 question_choices_min = 2
 question_choices_max = 4
+after_input_task = "guided-feature"
 procedure = [
   "Acknowledge the request in one short summary bullet. Do not write a plan, architecture, or feature list.",
   "Ask exactly one question that offers 2-4 concrete starting points.",
