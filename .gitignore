@@ -15,3 +15,6 @@ rust/target/
 .swarm/harness/
 .swarm/runs/*
 !.swarm/runs/20261220-shop-admin/
+
+# Local packaging output
+dist/
